@@ -107,10 +107,12 @@ public class TimeoutValidator {
             }
         }
 
-        logger.debugf("User '%s' checks passed. MaxLimit: %s, IdleLimit: %s.",
+        logger.debugf("User '%s' checks passed. MaxLimit: %s (age: %ds), IdleLimit: %s (iat: %d, now: %d).",
                 user.getUsername(),
                 (userMaxLimit == MAX_VALUE ? "None" : userMaxLimit),
-                (userIdleLimit == MAX_VALUE ? "None" : userIdleLimit));
+                currentTime - sessionStartedAt,
+                (userIdleLimit == MAX_VALUE ? "None" : userIdleLimit),
+                iat, currentTime);
 
         return false;
     }
