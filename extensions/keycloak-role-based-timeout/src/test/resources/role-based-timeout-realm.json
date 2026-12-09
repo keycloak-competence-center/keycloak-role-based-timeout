@@ -2,11 +2,20 @@
   "realm": "role-based-timeout",
   "enabled": true,
   "eventsEnabled": true,
-  "enabledEventTypes": [ "LOGIN", "REFRESH_TOKEN", "REFRESH_TOKEN_ERROR" ],
+  "enabledEventTypes": [
+    "LOGIN",
+    "REFRESH_TOKEN",
+    "REFRESH_TOKEN_ERROR"
+  ],
   "browserFlow": "browser with timeout",
   "roles": {
     "realm": [
-      { "name": "short-session" }
+      {
+        "name": "short-session"
+      },
+      {
+        "name": "short-idle"
+      }
     ]
   },
   "users": [
@@ -17,8 +26,17 @@
       "emailVerified": true,
       "firstName": "Short",
       "lastName": "Session",
-      "credentials": [ { "type": "password", "value": "password", "temporary": false } ],
-      "realmRoles": [ "default-roles-role-based-timeout", "short-session" ]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-role-based-timeout",
+        "short-session"
+      ]
     },
     {
       "username": "regular-user",
@@ -27,8 +45,35 @@
       "emailVerified": true,
       "firstName": "Regular",
       "lastName": "User",
-      "credentials": [ { "type": "password", "value": "password", "temporary": false } ],
-      "realmRoles": [ "default-roles-role-based-timeout" ]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-role-based-timeout"
+      ]
+    },
+    {
+      "username": "short-idle-user",
+      "enabled": true,
+      "email": "short-idle-user@localhost",
+      "emailVerified": true,
+      "firstName": "Short",
+      "lastName": "Idle",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-role-based-timeout",
+        "short-idle"
+      ]
     }
   ],
   "clients": [
@@ -39,7 +84,9 @@
       "secret": "test-secret",
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": true,
-      "redirectUris": [ "http://127.0.0.1/callback" ]
+      "redirectUris": [
+        "http://127.0.0.1/callback"
+      ]
     }
   ],
   "authenticationFlows": [
@@ -109,7 +156,7 @@
     {
       "alias": "role based timeout config",
       "config": {
-        "role-idle-timeouts": "short-session:3600",
+        "role-idle-timeouts": "short-session:3600##short-idle:3",
         "role-max-timeouts": "short-session:3"
       }
     }

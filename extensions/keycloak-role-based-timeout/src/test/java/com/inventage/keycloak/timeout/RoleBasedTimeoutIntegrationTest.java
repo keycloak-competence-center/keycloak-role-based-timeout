@@ -150,6 +150,38 @@ public class RoleBasedTimeoutIntegrationTest {
     }
 
     @Test
+    public void browser_sso_after_role_based_idle_timeout_shows_info_page_and_removes_session() throws Exception {
+        // given
+        final String username = "short-idle-user";
+        final Browser browser = new Browser();
+        browser.login(username);
+
+        // when
+        Thread.sleep(WAIT_BEYOND_MAX_TIMEOUT_MS);
+        final HttpResponse<String> afterTimeout = browser.authorize();
+
+        // then
+        assertEquals(200, afterTimeout.statusCode(), afterTimeout.body());
+        assertTrue(afterTimeout.body().contains("your session has ended"), afterTimeout.body());
+        assertTrue(userSessions(username).isEmpty(), "user session must be removed after a role based idle timeout");
+    }
+
+    @Test
+    public void refresh_after_role_based_idle_timeout_is_rejected_and_session_removed() throws Exception {
+        // given
+        final String username = "short-idle-user";
+        final AccessTokenResponse tokens = passwordGrant(username);
+
+        // when
+        Thread.sleep(WAIT_BEYOND_MAX_TIMEOUT_MS);
+        final HttpResponse<String> refresh = refreshGrant(tokens.getRefreshToken());
+
+        // then
+        assertEquals(400, refresh.statusCode(), refresh.body());
+        assertTrue(userSessions(username).isEmpty(), "user session must be removed after a role based idle timeout");
+    }
+
+    @Test
     public void browser_sso_without_timeout_role_is_not_affected() throws Exception {
         // given
         final String username = "regular-user";
