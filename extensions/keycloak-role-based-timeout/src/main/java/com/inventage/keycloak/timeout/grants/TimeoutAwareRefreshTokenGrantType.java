@@ -8,6 +8,7 @@ import org.jboss.logging.Logger;
 import org.keycloak.OAuthErrorException;
 import org.keycloak.events.Details;
 import org.keycloak.models.AuthenticatorConfigModel;
+import org.keycloak.models.ClientModel;
 import org.keycloak.models.KeycloakSession;
 import org.keycloak.models.RealmModel;
 import org.keycloak.models.UserModel;
@@ -27,6 +28,8 @@ import static org.jboss.logging.Logger.getLogger;
 import static org.keycloak.common.util.Time.currentTime;
 import static org.keycloak.events.Errors.SESSION_EXPIRED;
 import static org.keycloak.models.AuthenticationExecutionModel.Requirement.DISABLED;
+import static org.keycloak.util.TokenUtil.TOKEN_TYPE_OFFLINE;
+import static org.keycloak.util.TokenUtil.TOKEN_TYPE_REFRESH;
 
 /**
  * Precedes the token refresh {@link RefreshTokenGrantType#process(Context)} to enforce role-based timeouts on the
@@ -66,9 +69,10 @@ public class TimeoutAwareRefreshTokenGrantType extends RefreshTokenGrantType {
                 return null;
             }
 
-            // Only trust tokens with a valid signature. Malformed or forged tokens are rejected by super.process().
+            // Only trust refresh tokens with a valid signature issued to the authenticated client.
+            // Other tokens are rejected by super.process().
             final RefreshToken token = session.tokens().decode(refreshTokenString, RefreshToken.class);
-            if (token == null) {
+            if (!isRefreshTokenOfClient(token, context.getClient())) {
                 return null;
             }
 
@@ -109,6 +113,13 @@ public class TimeoutAwareRefreshTokenGrantType extends RefreshTokenGrantType {
             logger.warn("Failed to check timeout during refresh event", e);
         }
         return null;
+    }
+
+    private static boolean isRefreshTokenOfClient(RefreshToken token, ClientModel client) {
+        return token != null
+                && (TOKEN_TYPE_REFRESH.equals(token.getType()) || TOKEN_TYPE_OFFLINE.equals(token.getType()))
+                && client != null
+                && client.getClientId().equals(token.getIssuedFor());
     }
 
     private Stream<Map<String, String>> getAllRelevantConfigs(RealmModel realm) {

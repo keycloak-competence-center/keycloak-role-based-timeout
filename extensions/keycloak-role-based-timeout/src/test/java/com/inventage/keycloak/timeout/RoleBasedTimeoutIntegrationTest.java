@@ -115,6 +115,21 @@ public class RoleBasedTimeoutIntegrationTest {
     }
 
     @Test
+    public void refresh_with_access_token_is_ignored() throws Exception {
+        // given - a validly signed token of the session, which is not a refresh token
+        final String username = "short-session-user";
+        final AccessTokenResponse tokens = passwordGrant(username);
+        Thread.sleep(WAIT_BEYOND_MAX_TIMEOUT_MS);
+
+        // when
+        final HttpResponse<String> refresh = refreshGrant(tokens.getToken());
+
+        // then - rejected by Keycloak, only a refresh token may trigger the removal of the session
+        assertEquals(400, refresh.statusCode(), refresh.body());
+        assertEquals(1, userSessions(username).size(), "access token must not terminate the session");
+    }
+
+    @Test
     public void browser_sso_after_role_based_timeout_shows_info_page_and_removes_session() throws Exception {
         // given
         final String username = "short-session-user";
