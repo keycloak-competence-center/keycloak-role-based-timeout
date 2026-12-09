@@ -5,7 +5,6 @@ import org.jboss.logging.Logger;
 import org.keycloak.authentication.AuthenticationFlowContext;
 import org.keycloak.authentication.Authenticator;
 import org.keycloak.cookie.CookieProvider;
-import org.keycloak.jose.jws.JWSInput;
 import org.keycloak.models.AuthenticatorConfigModel;
 import org.keycloak.models.KeycloakSession;
 import org.keycloak.models.RealmModel;
@@ -76,14 +75,12 @@ public class RoleBasedTimeoutAuthenticator implements Authenticator {
             return null;
         }
 
-        try {
-            final JWSInput input = new JWSInput(cookieValue);
-            return input.readJsonContent(AccessToken.class);
+        // Only trust a cookie with a valid signature.
+        final AccessToken token = context.getSession().tokens().decode(cookieValue, AccessToken.class);
+        if (token == null) {
+            logger.warn("Failed to verify identity cookie for timeout check.");
         }
-        catch (Exception e) {
-            logger.warn("Failed to parse identity cookie for timeout check.", e);
-            return null;
-        }
+        return token;
     }
 
     private boolean shouldLogout(AuthenticationFlowContext context, UserModel user,

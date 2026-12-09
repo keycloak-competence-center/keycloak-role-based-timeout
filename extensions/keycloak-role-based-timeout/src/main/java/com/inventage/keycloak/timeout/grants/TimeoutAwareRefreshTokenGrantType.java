@@ -7,8 +7,6 @@ import jakarta.ws.rs.core.Response;
 import org.jboss.logging.Logger;
 import org.keycloak.OAuthErrorException;
 import org.keycloak.events.Details;
-import org.keycloak.jose.jws.JWSInput;
-import org.keycloak.jose.jws.JWSInputException;
 import org.keycloak.models.AuthenticatorConfigModel;
 import org.keycloak.models.KeycloakSession;
 import org.keycloak.models.RealmModel;
@@ -68,14 +66,11 @@ public class TimeoutAwareRefreshTokenGrantType extends RefreshTokenGrantType {
                 return null;
             }
 
-            final JWSInput input;
-            try {
-                input = new JWSInput(refreshTokenString);
-            } catch (JWSInputException e) {
-                // Malformed token — super.process() will reject it.
+            // Only trust tokens with a valid signature. Malformed or forged tokens are rejected by super.process().
+            final RefreshToken token = session.tokens().decode(refreshTokenString, RefreshToken.class);
+            if (token == null) {
                 return null;
             }
-            final RefreshToken token = input.readJsonContent(RefreshToken.class);
 
             final RealmModel realm = session.getContext().getRealm();
             final UserSessionModel userSession = session.sessions().getUserSession(realm, token.getSessionId());

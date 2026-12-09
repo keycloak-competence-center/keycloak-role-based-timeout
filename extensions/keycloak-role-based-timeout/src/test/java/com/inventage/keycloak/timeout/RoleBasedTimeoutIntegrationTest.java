@@ -98,6 +98,23 @@ public class RoleBasedTimeoutIntegrationTest {
     }
 
     @Test
+    public void refresh_with_forged_refresh_token_is_ignored() throws Exception {
+        // given - a valid session of the user with the timeout role, and an unsigned token carrying its session id
+        final String username = "short-session-user";
+        final AccessTokenResponse tokens = passwordGrant(username);
+        final String sessionId = userSessions(username).get(0).get("id");
+        final String forgedRefreshToken = unsignedJwt(Map.of("iat", 1, "sid", sessionId, "typ", "Refresh"));
+
+        // when
+        final HttpResponse<String> refresh = refreshGrant(forgedRefreshToken);
+
+        // then - rejected by Keycloak, but the session of the user must survive
+        assertEquals(400, refresh.statusCode(), refresh.body());
+        assertEquals(1, userSessions(username).size(), "forged token must not terminate the session");
+        assertEquals(200, refreshGrant(tokens.getRefreshToken()).statusCode());
+    }
+
+    @Test
     public void browser_sso_after_role_based_timeout_shows_info_page_and_removes_session() throws Exception {
         // given
         final String username = "short-session-user";
@@ -182,6 +199,12 @@ public class RoleBasedTimeoutIntegrationTest {
                         .collect(joining("&"))));
         headers.forEach(request::header);
         return http.send(request.build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    private static String unsignedJwt(Map<String, Object> claims) throws IOException {
+        final java.util.Base64.Encoder encoder = java.util.Base64.getUrlEncoder().withoutPadding();
+        return encoder.encodeToString("{\"alg\":\"none\",\"typ\":\"JWT\"}".getBytes(UTF_8)) + "."
+                + encoder.encodeToString(JsonSerialization.writeValueAsBytes(claims)) + ".";
     }
 
     /**
