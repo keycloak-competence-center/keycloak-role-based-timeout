@@ -383,6 +383,9 @@
                     <configuration>
                         <flattenMode>ossrh</flattenMode>
                         <flattenDependencyMode>all</flattenDependencyMode>
+                        <!-- since 1.8.0 the default is ${project.build.directory}; the build pipeline deploys the
+                             module directory's .flattened-pom.xml, which needs the module directory as base dir -->
+                        <outputDirectory>${project.basedir}</outputDirectory>
                     </configuration>
 
                     <executions>
