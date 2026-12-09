@@ -1,0 +1,117 @@
+{
+  "realm": "role-based-timeout",
+  "enabled": true,
+  "eventsEnabled": true,
+  "enabledEventTypes": [ "LOGIN", "REFRESH_TOKEN", "REFRESH_TOKEN_ERROR" ],
+  "browserFlow": "browser with timeout",
+  "roles": {
+    "realm": [
+      { "name": "short-session" }
+    ]
+  },
+  "users": [
+    {
+      "username": "short-session-user",
+      "enabled": true,
+      "email": "short-session-user@localhost",
+      "emailVerified": true,
+      "firstName": "Short",
+      "lastName": "Session",
+      "credentials": [ { "type": "password", "value": "password", "temporary": false } ],
+      "realmRoles": [ "default-roles-role-based-timeout", "short-session" ]
+    },
+    {
+      "username": "regular-user",
+      "enabled": true,
+      "email": "regular-user@localhost",
+      "emailVerified": true,
+      "firstName": "Regular",
+      "lastName": "User",
+      "credentials": [ { "type": "password", "value": "password", "temporary": false } ],
+      "realmRoles": [ "default-roles-role-based-timeout" ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "test-app",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "test-secret",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": [ "http://127.0.0.1/callback" ]
+    }
+  ],
+  "authenticationFlows": [
+    {
+      "alias": "browser with timeout",
+      "description": "browser flow with the role based timeout authenticator after the cookie authenticator",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticatorFlow": true,
+          "flowAlias": "cookie & timeout",
+          "requirement": "ALTERNATIVE",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticatorFlow": true,
+          "flowAlias": "browser with timeout forms",
+          "requirement": "ALTERNATIVE",
+          "priority": 30,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "alias": "cookie & timeout",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-cookie",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 0,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "role-based-timeout-authenticator",
+          "authenticatorConfig": "role based timeout config",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 1,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "alias": "browser with timeout forms",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-username-password-form",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "userSetupAllowed": false
+        }
+      ]
+    }
+  ],
+  "authenticatorConfig": [
+    {
+      "alias": "role based timeout config",
+      "config": {
+        "role-idle-timeouts": "short-session:3600",
+        "role-max-timeouts": "short-session:3"
+      }
+    }
+  ]
+}
